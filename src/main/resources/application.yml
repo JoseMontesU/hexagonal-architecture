@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: auth-service
+  r2dbc:
+    url: r2dbc:mssql://localhost:1433/bankdb?encrypt=true&trustServerCertificate=true
+    username: sa
+    password: neo.123
+    
+jwt:
+  secret: "mySuperSecretKeyForJwtGenerationMustBeLongEnough123"
