@@ -6,12 +6,13 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.r2dbc.test.autoconfigure.DataR2dbcTest;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MSSQLServerContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import reactor.test.StepVerifier;
@@ -19,10 +20,16 @@ import reactor.test.StepVerifier;
 @DataR2dbcTest
 @Testcontainers
 class UserR2dbcRepositoryIT {
-    // Levantamos un contenedor real de SQL Server
+    private static final Logger logger = org.slf4j.LoggerFactory.getLogger(UserR2dbcRepositoryIT.class);
+    // Levantamos un contenedor real de postgress Server
     @Container
-    static final MSSQLServerContainer<?> SQL_SERVER = new MSSQLServerContainer<>("mcr.microsoft.com/mssql/server:2022-latest")
-            .acceptLicense();
+    @SuppressWarnings("resource")
+    static PostgreSQLContainer<?> postgresContainer =
+            new PostgreSQLContainer<>("postgres:16-alpine")
+                    .withDatabaseName("testcontainers_demo")
+                    .withUsername("test")
+                    .withPassword("test")
+                    .withExposedPorts(5432);
 
     @Autowired
     private UserR2dbcRepository repository;
@@ -32,17 +39,21 @@ class UserR2dbcRepositoryIT {
 
     // Configuramos dinámicamente las credenciales y URLs para que Spring use el contenedor
     @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        // Para R2DBC (Ejecución de las consultas)
-        registry.add("spring.r2dbc.url", () -> String.format("r2dbc:sqlserver://%s:%d", SQL_SERVER.getHost(), SQL_SERVER.getFirstMappedPort()));
-        registry.add("spring.r2dbc.username", SQL_SERVER::getUsername);
-        registry.add("spring.r2dbc.password", SQL_SERVER::getPassword);
+    static void registerDynamicProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.r2dbc.url", () -> String.format(
+                "r2dbc:postgresql://%s:%d/%s",
+                postgresContainer.getHost(),
+                postgresContainer.getMappedPort(5432),
+                postgresContainer.getDatabaseName()
+        ));
+        registry.add("spring.r2dbc.username", postgresContainer::getUsername);
+        registry.add("spring.r2dbc.password", postgresContainer::getPassword);
     }
 
     @BeforeAll
     static void runMigrations() {
         Flyway.configure()
-                .dataSource(SQL_SERVER.getJdbcUrl(), SQL_SERVER.getUsername(), SQL_SERVER.getPassword())
+                .dataSource(postgresContainer.getJdbcUrl(), postgresContainer.getUsername(), postgresContainer.getPassword())
                 .load()
                 .migrate();
     }

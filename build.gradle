@@ -23,13 +23,6 @@ repositories {
 
 ext {
     set('jjwtVersion', "0.12.5")
-    set('testcontainersVersion', "1.20.4")
-}
-
-dependencyManagement {
-    imports {
-        mavenBom "org.testcontainers:testcontainers-bom:${testcontainersVersion}"
-    }
 }
 
 dependencies {
@@ -37,18 +30,18 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-data-r2dbc'
     implementation 'org.springframework.boot:spring-boot-starter-security'
 
-    // Testcontainers para SQL Server y R2DBC
-    testImplementation 'org.testcontainers:junit-jupiter'
-    testImplementation 'org.testcontainers:mssqlserver'
-    testImplementation 'org.testcontainers:r2dbc'
+    // Testcontainers para PostgreSQL
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:postgresql:1.20.6'
 
-    // R2DBC MSSQL
-    implementation 'io.r2dbc:r2dbc-mssql:1.0.0.RELEASE'
+    // R2DBC PostgreSQL
+    implementation 'org.postgresql:r2dbc-postgresql'
 
     // Flyway & JDBC para migraciones
     implementation 'org.flywaydb:flyway-core'
-    implementation 'org.flywaydb:flyway-sqlserver'
-    runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    runtimeOnly 'org.postgresql:postgresql'
 
     // JWT
     implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
