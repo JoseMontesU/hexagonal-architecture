@@ -4,10 +4,9 @@ server:
 spring:
   application:
     name: auth-service
-  r2dbc:
-    url: r2dbc:postgresql://localhost:5432/bankdb
+  mongodb:
+    uri: mongodb://root:neo.123@localhost:27017/bankdb?authSource=admin
     username: root
     password: neo.123
-    
 jwt:
   secret: "mySuperSecretKeyForJwtGenerationMustBeLongEnough123"

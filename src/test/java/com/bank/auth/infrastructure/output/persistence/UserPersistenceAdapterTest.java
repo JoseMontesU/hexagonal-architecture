@@ -1,7 +1,7 @@
 package com.bank.auth.infrastructure.output.persistence;
 
-import com.bank.auth.infrastructure.output.persistence.r2dbc.UserEntity;
-import com.bank.auth.infrastructure.output.persistence.r2dbc.UserR2dbcRepository;
+import com.bank.auth.infrastructure.output.persistence.mongo.UserDocument;
+import com.bank.auth.infrastructure.output.persistence.mongo.UserMongoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 class UserPersistenceAdapterTest {
 
     @Mock
-    private UserR2dbcRepository repository;
+    private UserMongoRepository repository;
 
     @InjectMocks
     private UserPersistenceAdapter adapter;
@@ -28,7 +28,7 @@ class UserPersistenceAdapterTest {
     void findByUsername_WhenUserExists_ReturnsDomainUser() {
         // Arrange
         String username = "testuser";
-        UserEntity entity = new UserEntity("1", username, "encoded_pass", "ACTIVE");
+        UserDocument entity = new UserDocument("1", username, "encoded_pass", "ACTIVE");
 
         when(repository.findByUsername(username)).thenReturn(Mono.just(entity));
 

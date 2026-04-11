@@ -1,18 +1,18 @@
-package com.bank.auth.infrastructure.output.persistence.r2dbc;
+package com.bank.auth.infrastructure.output.persistence.mongo;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Table;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table("users")
-public class UserEntity {
+@Document(collection = "users")
+public class UserDocument {
     @Id
     private String id;
     private String username;
