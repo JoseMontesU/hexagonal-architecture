@@ -1,0 +1,24 @@
+services:
+  authentication:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres_db
+    environment:
+      - DB_HOST=postgres_db
+
+  ########################################
+  postgres_db:
+    container_name: postgres
+    image: postgres:17
+    restart: always
+    ports:
+      - 5432:5432
+    environment:
+      - DATABASE_HOST=localhost
+      - POSTGRES_USER=root
+      - POSTGRES_PASSWORD=neo.123
+      - POSTGRES_DB=mydb
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
