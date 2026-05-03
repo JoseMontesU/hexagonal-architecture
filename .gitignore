@@ -9,7 +9,7 @@ build/
 *.iml
 *.iws
 *.ipr
-out/
+/out/
 
 # OS
 .DS_Store

@@ -4,7 +4,6 @@ import com.bank.auth.application.ports.out.JwtTokenPort;
 import com.bank.auth.domain.model.User;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
 import reactor.core.publisher.Mono;
 
 import javax.crypto.SecretKey;

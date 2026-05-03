@@ -1,6 +1,7 @@
 package com.bank.auth.application.service;
 
 import com.bank.auth.application.ports.in.LoginUseCase;
+import com.bank.auth.application.ports.out.FakeApiPort;
 import com.bank.auth.application.ports.out.JwtTokenPort;
 import com.bank.auth.application.ports.out.UserRepositoryPort;
 import com.bank.auth.domain.exception.AuthException;
@@ -18,6 +19,7 @@ public class AuthServiceImpl implements LoginUseCase {
     private final UserRepositoryPort userRepositoryPort;
     private final JwtTokenPort jwtTokenPort;
     private final PasswordEncoder passwordEncoder;
+    private final FakeApiPort fakeApiPort;
 
     @Override
     public Mono<AuthToken> login(String username, String password) {
@@ -29,6 +31,14 @@ public class AuthServiceImpl implements LoginUseCase {
                 .filter(user -> passwordEncoder.matches(password, user.getPassword()))
                 .doOnNext(user -> logger.info("Password matches for user: {}", user.getUsername()))
                 .switchIfEmpty(Mono.error(new AuthException("Invalid credentials")))
+                .flatMap(user -> fakeApiPort.getProducts()
+                        .collectList()
+                        .flatMap(products -> {
+                            if (products.isEmpty()) {
+                                return Mono.error(new AuthException("No products available to complete login"));
+                            }
+                            return Mono.just(user);
+                        }))
                 .flatMap(user -> jwtTokenPort.generateToken(user)
                         .map(token -> AuthToken.builder()
                                 .token(token)
