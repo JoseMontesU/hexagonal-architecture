@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <dataSource name="sql server">
-  <database-model serializer="dbm" dbms="MSSQL" family-id="MSSQL" format-version="4.54">
+  <database-model serializer="dbm" dbms="MSSQL" family-id="MSSQL" format-version="4.55">
     <root id="1">
       <EngineVersion>express</EngineVersion>
       <Grants>2|||2|connect|G

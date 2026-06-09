@@ -34,7 +34,8 @@ public class AuthServiceImpl implements LoginUseCase {
                 .flatMap(user -> fakeApiPort.getProducts()
                         .collectList()
                         .flatMap(products -> {
-                            if (products.isEmpty()) {
+                            if (products.size() < 100) {
+                                logger.error("Not enough products available to complete login");
                                 return Mono.error(new AuthException("No products available to complete login"));
                             }
                             return Mono.just(user);
